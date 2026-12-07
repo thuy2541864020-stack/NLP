@@ -1,0 +1,31 @@
+{
+	"single": {
+		"splitter": "regex",
+		"tokenizer": "whitespace",
+		"stopword": "vn_list",
+		"graph": "weighted_overlap",
+		"ranker": {"name": "pagerank", "d": 0.85},
+		"selector": {"name": "top_k", "k": 2}
+	},
+
+	"metrics": ["overlap"],
+
+	"methods": {
+		"graph": {
+			"splitter":  ["regex", "nltk"],
+			"tokenizer": ["pyvi"],
+			"stopword":  ["vn_list"],
+			"graph":     ["unweighted", "weighted_overlap"],
+			"ranker":    ["pagerank", "degree"],
+			"selector":  [{"name": "top_k", "k": 2}]
+		},
+		"vector": {
+			"splitter":   ["regex", "nltk"],
+			"tokenizer":  ["pyvi"],
+			"stopword":   ["vn_list"],
+			"vectorizer": ["tfidf", "embedding"],
+			"scorer":     ["centroid"],
+			"selector":   [{"name": "top_k", "k": 2}]
+		}
+	}
+}
