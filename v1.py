@@ -39,6 +39,13 @@ def tokenize(sentence):
 	return re.findall(r"[a-z]+(?:-[a-z]+)*", sentence.lower())
 
 
+def stop_word(sentences):
+	return [
+		[token for token in tokenize(sentence) if token not in STOP_LIST]
+		for sentence in sentences
+	]
+
+
 def build_graph(tokens):
 	n = len(tokens)
 	W = [[0.0] * n for _ in range(n)]
@@ -47,7 +54,48 @@ def build_graph(tokens):
 		for j in range(i + 1, n):
 			W[i][j] = W[j][i] = float(len(set(tokens[i]) & set(tokens[j])))
 
-	print_matrix(W)
+	return W
+
+
+def pagerank_unweighted(
+	graph: list[list],
+	damping: float = 0.85,
+	epsilon: float = 0.000001,
+	max_iterations: int = 100000,
+):
+	total_nodes = len(graph)
+	iteration = 0
+
+	# degree = {key: len(value) for key, value in graph.items()}
+	degree = {}
+	page_rank = {}
+
+	for index, neighbors in enumerate(graph):
+		degree[index] = sum(1 for weight in neighbors if weight > 0)
+		page_rank[index] = 0
+
+	while iteration < max_iterations:
+		new_page_rank = {}
+		for key, value in graph.items():
+			total = sum(page_rank[key]/degree[name] for name in value)
+
+			new_page_rank[key] = ((1 - damping) / total_nodes + damping * total)
+
+		# Calculate error
+		error = max(
+			abs(new_page_rank[key] - page_rank[key])
+			for key in graph
+		)
+
+		print('Iteration:', iteration)
+		print('PageRank:', page_rank)
+		print('Error:', error)
+
+		page_rank = new_page_rank
+		iteration += 1
+
+		if error < epsilon:
+			break
 
 
 def print_matrix(W):
@@ -62,7 +110,7 @@ if __name__ == "__main__":
 	for i, s in enumerate(sentences, 1):
 		print(f" S{i}: {s}")
 
-	tokens = [
-		[token for token in tokenize(sentence) if token not in STOP_LIST]
-		for sentence in sentences
-	]
+	graph = build_graph(stop_word(sentences))
+	pagerank_unweighted(graph)
+
+	print()
