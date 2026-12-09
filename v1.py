@@ -1,4 +1,5 @@
 import re
+import numpy as np
 
 
 LONG_TEXT = (
@@ -39,7 +40,7 @@ def tokenize(sentence):
 	return re.findall(r"[a-z]+(?:-[a-z]+)*", sentence.lower())
 
 
-def stop_word(sentences):
+def stop_word(sentences) -> list[list]:
 	return [
 		[token for token in tokenize(sentence) if token not in STOP_LIST]
 		for sentence in sentences
@@ -56,46 +57,84 @@ def build_graph(tokens):
 
 	return W
 
+def build_graph_unweighted(tokens):
+	n = len(tokens)
+	sets = [set(t) for t in tokens]
+	A = [[0.0] * n for _ in range(n)]
 
-def pagerank_unweighted(
-	graph: list[list],
+	for i in range(n):
+		for j in range(i + 1, n):
+			if sets[i] & sets[j]:
+				A[i][j] = A[j][i] = 1.0
+
+	return A
+
+
+def build_graph_unweighted(tokens):
+	n = len(tokens)
+	sets = [set(t) for t in tokens]
+	A = [[0.0] * n for _ in range(n)]
+
+	for i in range(n):
+		for j in range(i + 1, n):
+			if sets[i] & sets[j]:
+				A[i][j] = A[j][i] = 1.0
+
+	return A
+
+
+def page_rank_matrix_np(A, damping=0.85, epsilon=1e-6, max_iterations=100_000):
+	A = np.asarray(A, dtype=float)
+	n = A.shape[0]
+	deg = A.sum(axis=1)
+	deg[deg == 0] = 1  # tránh chia 0 với node cô lập
+	M = A / deg[:, None]  # chia mỗi hàng cho bậc của nó
+	base = (1 - damping) / n
+	rank = np.full(n, 1 / n)
+
+	for _ in range(max_iterations):
+		new_rank = base + damping * (M.T @ rank)  # nhân ma trận với vector
+		if np.abs(new_rank - rank).max() < epsilon:
+			return new_rank
+		rank = new_rank
+
+	return rank
+
+
+def build_data(tokens: list) -> dict[str, list[str]]:
+	token_sets = [set(t) for t in tokens]
+	graph = {f"s{i}": [] for i in range(len(tokens))}
+	for i in range(len(token_sets)):
+		for j in range(i+ 1, len(token_sets)):
+			if token_sets[i] & token_sets[j]:
+				graph[f"s{i}"].append(f"s{j}")
+				graph[f"s{j}"].append(f"s{i}")
+	return graph
+
+
+def page_rank_unweighted(
+	graph: dict[str, list[str]],
 	damping: float = 0.85,
-	epsilon: float = 0.000001,
-	max_iterations: int = 100000,
-):
-	total_nodes = len(graph)
-	iteration = 0
+	epsilon: float = 1e-6,
+	max_iterations: int = 100_000,
+) -> dict[str, float]:
+	n = len(graph)
 
-	# degree = {key: len(value) for key, value in graph.items()}
-	degree = {}
-	page_rank = {}
+	degree = {node: len(neighbors) for node, neighbors in graph.items()}
+	rank = dict.fromkeys(graph, 1)
+	base = (1 - damping) / n
 
-	for index, neighbors in enumerate(graph):
-		degree[index] = sum(1 for weight in neighbors if weight > 0)
-		page_rank[index] = 0
-
-	while iteration < max_iterations:
-		new_page_rank = {}
-		for key, value in graph.items():
-			total = sum(page_rank[key]/degree[name] for name in value)
-
-			new_page_rank[key] = ((1 - damping) / total_nodes + damping * total)
-
-		# Calculate error
-		error = max(
-			abs(new_page_rank[key] - page_rank[key])
-			for key in graph
-		)
-
-		print('Iteration:', iteration)
-		print('PageRank:', page_rank)
-		print('Error:', error)
-
-		page_rank = new_page_rank
-		iteration += 1
-
+	for _ in range(max_iterations):
+		new_rank = {
+			node: base + damping * sum(rank[nb] / degree[nb] for nb in neighbors)
+			for node, neighbors in graph.items()
+		}
+		error = max(abs(new_rank[node] - rank[node]) for node in graph)
+		rank = new_rank
 		if error < epsilon:
 			break
+	
+	return [value for _, value in rank.items()]
 
 
 def print_matrix(W):
@@ -111,6 +150,6 @@ if __name__ == "__main__":
 		print(f" S{i}: {s}")
 
 	graph = build_graph(stop_word(sentences))
-	pagerank_unweighted(graph)
+	page_rank = page_rank_unweighted(build_data(stop_word(sentences)))
 
 	print()
