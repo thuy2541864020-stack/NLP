@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def page_rank_unweighted(
+def page_rank_dict_unweighted(
 	graph: dict[str, list[str]],
 	damping: float = 0.85,
 	epsilon: float = 1e-6,
@@ -23,7 +23,7 @@ def page_rank_unweighted(
 		if error < epsilon:
 			break
 
-	return [value for _, value in rank.items()]
+	return rank
 
 
 def page_rank_matrix_np(B, damping=0.85, epsilon=1e-6, max_iterations=100_000):

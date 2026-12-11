@@ -1,4 +1,5 @@
 from core import step
+from steps.tokenize import tokenize_re
 
 
 STOP_LIST = {"a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "he",
@@ -7,5 +8,8 @@ STOP_LIST = {"a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "ha
 
 
 # @step("stopword", "vn_list", requires=["tokens"], provides=["filtered_tokens"])
-def stop_word(tokenize) -> list[list]:
-    return [token for token in tokenize(tokenize) if token not in STOP_LIST]
+def stop_word(sentences: list[str]) -> list[list[str]]:
+	return [
+		[token for token in tokenize_re(sentence) if token not in STOP_LIST]
+		for sentence in sentences
+	]

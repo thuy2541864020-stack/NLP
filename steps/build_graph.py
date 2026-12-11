@@ -26,7 +26,7 @@ def build_graph_unweighted(tokens):
 	return A
 
 
-def build_data(tokens: list) -> dict[str, list[str]]:
+def build_data(tokens: list[list[str]]) -> dict[str, list[str]]:
 	token_sets = [set(t) for t in tokens]
 	graph = {f"s{i}": [] for i in range(len(tokens))}
 	for i in range(len(token_sets)):

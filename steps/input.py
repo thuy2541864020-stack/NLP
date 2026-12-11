@@ -14,8 +14,8 @@ LONG_TEXT = (
 )
 
 SHORT_TEXT = (
-	"Artificial intelligence transforms model design and data analysis. "
-	"Artificial intelligence uses learning algorithms to solve problems. "
-	"Learning improves model performance in healthcare. "
-	"Data supports healthcare services and business growth."
+	"Machine learning improves healthcare services. "
+	"Machine learning helps doctors diagnose diseases. "
+	"Doctors use machine learning to analyze medical data. "
+	"Medical data supports business growth."
 )
